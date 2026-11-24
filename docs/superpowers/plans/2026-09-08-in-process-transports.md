@@ -28,7 +28,7 @@ OpenGL / ALSA for the client window).
   not change.
 - **Go invocations need:** `GOPATH=$TMPDIR/go GOCACHE=$TMPDIR/go-cache
   GOPROXY=https://proxy.golang.org,direct` — the configured
-  `artifactory.internal.nist.ch` is unreachable from this sandbox.
+  the configured Go module proxy is unreachable from this sandbox.
 - **Commits:** `git commit --no-gpg-sign`, with
   `GIT_AUTHOR_DATE`/`GIT_COMMITTER_DATE` set to `<UTC date>T00:00:00+0000`
   (this repo family sanitizes every commit to 00:00 UTC on the UTC date).
@@ -92,7 +92,7 @@ OpenGL / ALSA for the client window).
 - [ ] **Step 1: Remove the scratch `go.work` and add the replace block**
 
 ```bash
-cd /home/owner/Code/github.com/zsrv/goscape-singleplayer
+cd ../goscape-singleplayer
 rm -f go.work go.work.sum
 ```
 
@@ -1562,7 +1562,7 @@ Add `"os"` to the imports.
 - [ ] **Step 2: Run and confirm it fails**
 
 ```bash
-cd /home/owner/Code/github.com/zsrv/goscape-singleplayer
+cd ../goscape-singleplayer
 GOPATH=$TMPDIR/go GOCACHE=$TMPDIR/go-cache GOPROXY=https://proxy.golang.org,direct \
   go test ./internal/inproc/ -v
 ```
