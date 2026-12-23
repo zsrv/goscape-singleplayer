@@ -20,11 +20,16 @@ jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          # The newest patch release of the Go that go.mod names, not whichever
+          # one the runner has cached: the patch releases are where the
+          # standard library's security fixes arrive, and the vulnerability
+          # scan below would otherwise report a flaw that a fixed Go exists for.
+          check-latest: true
 
       # This binary links the client, so CGO is mandatory: go-gl/glfw and
       # go-gl/gl need X11 and GL headers at COMPILE time, and oto needs ALSA.
@@ -53,6 +58,16 @@ jobs:
       - name: Format and vet
         run: test -z "$(gofmt -l .)" && CGO_ENABLED=1 go vet ./...
 
+      - name: Actions are pinned by commit
+        run: make check-workflows
+
+      # Known vulnerabilities this code can reach (see `make vulncheck`). A
+      # red step names the module to raise, or says the fix is a newer Go.
+      # It runs here, after the native dependencies are installed, because
+      # the scanner has to type-check the CGO packages like any other build.
+      - name: Known vulnerabilities
+        run: make vulncheck
+
   # The embedcache path would otherwise only ever be compiled during a
   # release. This builds it on every push using a few-KB fixture bundle, so
   # the //go:embed directive and the tagged code are gated without carrying a
@@ -60,11 +75,13 @@ jobs:
   build-embedded:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          # The newest patch release, as in build-test.
+          check-latest: true
 
       - name: Install native build dependencies
         run: |

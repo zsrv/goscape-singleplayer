@@ -76,7 +76,7 @@ CONTENT_LDFLAGS = \
     -X $(CPREFIX).Branch=$(CONTENT_BRANCH) \
     -X $(CPREFIX).Commit=$(CONTENT_COMMIT)
 
-.PHONY: help build build-embedded embed-pack embed-pack-fixture test clean
+.PHONY: help build build-embedded embed-pack embed-pack-fixture test check-workflows vulncheck clean
 
 help: ## list targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-20s %s\n", $$1, $$2}'
@@ -129,6 +129,34 @@ embed-pack-fixture: ## install the tiny CI fixture as the bundle
 
 test: ## run the test suite
 	CGO_ENABLED=1 go test ./...
+
+# A tag such as @v7 is a name the action's owner can point at other code at any
+# time, and that code runs with this repository's token and, in the release
+# workflow, builds what we publish. A full commit hash cannot be moved. So every
+# third-party action is written `owner/repo@<40 hex digits> # vX.Y.Z`; only this
+# repository's own workflows (./...) are exempt. To take a newer version of an
+# action, replace the hash and the comment together.
+check-workflows: ## fail if a workflow runs a third-party action not pinned by full commit hash
+	@if ! grep -rqE '^[[:space:]]*-?[[:space:]]*uses:[[:space:]]' .github; then \
+		echo "No 'uses:' line found under .github; this check is broken."; exit 1; \
+	fi
+	@unpinned=$$(grep -rnE '^[[:space:]]*-?[[:space:]]*uses:[[:space:]]' .github \
+		| grep -vE 'uses:[[:space:]]+\./' \
+		| grep -vE 'uses:[[:space:]]+[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$$)' || true); \
+	if [ -n "$$unpinned" ]; then \
+		echo "Not pinned by a full commit hash (write owner/repo@<40 hex digits> # vX.Y.Z):"; \
+		echo "$$unpinned"; exit 1; \
+	fi
+
+# Known vulnerabilities, from the Go vulnerability database, in the modules this
+# code requires (the server and the client among them) and in the Go release
+# that runs the scan. govulncheck follows the call graph and reports only what
+# the code can reach, so every finding is one to act on: raise the module it
+# names, or build with a newer Go. Needs the network. The scanner version is
+# fixed so that a result changes only when the code or the database does.
+GOVULNCHECK_VERSION := v1.11.0
+vulncheck: ## scan for known vulnerabilities the code can reach (needs the network)
+	CGO_ENABLED=1 go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
 
 clean: ## remove build output and the generated bundle
 	rm -rf $(BIN) $(BUNDLE_DIR) $(MARKER)
