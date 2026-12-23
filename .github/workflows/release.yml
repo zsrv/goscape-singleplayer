@@ -24,11 +24,14 @@ jobs:
     outputs:
       digest: ${{ steps.digest.outputs.digest }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          # The newest patch release, as in go.yml: what the gate scanned is
+          # what the release is built with.
+          check-latest: true
 
       # Go is the whole toolchain: the packer generates the server-only
       # pack/*.pack ID indexes itself, so a bare Content clone is enough.
@@ -67,7 +70,7 @@ jobs:
               | xargs -0 $h | $h | cut -d' ' -f1)
           echo "digest=sha256:$d" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundle
           path: internal/content/embedded/bundle
@@ -94,11 +97,14 @@ jobs:
           - { target: darwin-arm64,  os: macos-15,         ext: tar.gz }
           - { target: windows-amd64, os: windows-2025,     ext: zip }
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          # The newest patch release, as in go.yml: what the gate scanned is
+          # what the release is built with.
+          check-latest: true
 
       - name: Install native build dependencies (Linux)
         if: runner.os == 'Linux'
@@ -112,7 +118,7 @@ jobs:
             libxxf86vm-dev \
             libasound2-dev
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: bundle
           path: internal/content/embedded/bundle
@@ -262,7 +268,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: 7z a "goscape-singleplayer-${VERSION}-${TARGET}.zip" goscape-singleplayer.exe LICENSE NOTICE README.md
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.target }}
           path: goscape-singleplayer-*.${{ matrix.ext }}
@@ -277,7 +283,7 @@ jobs:
       # name (linux-amd64, darwin-arm64, ...) contains a hyphen and "bundle"
       # does not, so an unscoped download here can't pull the packed content
       # cache in alongside the five platform archives.
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           pattern: '*-*'
