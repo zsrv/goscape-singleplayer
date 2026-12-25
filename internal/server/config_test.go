@@ -67,10 +67,14 @@ func TestNewConfigWiresLoopbackStack(t *testing.T) {
 		"world cache path":   cfg.World.CachePath,
 		"ondemand cache":     cfg.OnDemand.CachePath,
 		"ondemand publicdir": cfg.OnDemand.PublicDir,
+		"world wordenc path": cfg.World.WordEncPath,
 	} {
 		if !filepath.IsAbs(p) {
 			t.Errorf("%s = %q, want absolute", name, p)
 		}
+	}
+	if !strings.HasSuffix(cfg.World.WordEncPath, filepath.Join("sp-pack", "client", "wordenc")) {
+		t.Errorf("World.WordEncPath = %q, want the filter inside the pack", cfg.World.WordEncPath)
 	}
 	if !strings.HasSuffix(cfg.Database.SQLite.DSN, filepath.Join("sp-data", "goscape.db")) {
 		t.Errorf("sqlite DSN = %q", cfg.Database.SQLite.DSN)

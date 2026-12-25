@@ -103,8 +103,9 @@ embed-pack: ## pack the pinned Content revision into $(BUNDLE_DIR)
 #
 # One engine-owned blob is copied out of the goscape module alongside the
 # packed Content: the SoundFont, from the module root's public/ into the
-# bundle's own public/ member. (rev-244+ also copies wordenc; here it is
-# compiled into pack/client/wordenc from Content's own sources.) Embedding the SoundFont is what lets a release binary put it
+# bundle's own public/ member. The packer copies a second one, the chat word
+# filter in data/raw/wordenc, into pack/client/wordenc, so it needs no raw/
+# member of its own as it does from rev-244 on. Embedding the SoundFont is what lets a release binary put it
 # where the ondemand static root can serve it, instead of every user sourcing
 # a 3 MB file by hand to get music.
 	set -euo pipefail; \
@@ -115,7 +116,7 @@ embed-pack: ## pack the pinned Content revision into $(BUNDLE_DIR)
 	git -C "$$WORK" checkout --detach $(CONTENT_COMMIT); \
 	GOSCAPE_DIR=$$(go list -m -f '{{.Dir}}' github.com/zsrv/goscape); \
 	CGO_ENABLED=0 go run github.com/zsrv/goscape/cmd/goscape-cli pack \
-	    --src-dir "$$WORK" --out-dir $(PACK_DIR); \
+	    --src-dir "$$WORK" --out-dir $(PACK_DIR) --raw-dir "$$GOSCAPE_DIR"/data/raw; \
 	install -m 0644 "$$GOSCAPE_DIR"/public/$(SOUNDFONT) $(PUBLIC_DIR)/$(SOUNDFONT)
 	touch $(MARKER)
 	@echo "bundle ready: $$(du -sh $(BUNDLE_DIR) | cut -f1), digest $$($(PACK_DIGEST_CMD))"

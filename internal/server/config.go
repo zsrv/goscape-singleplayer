@@ -74,6 +74,9 @@ func NewConfig(opts Options) (*app.Config, error) {
 	cfg.World.LoginServerAddress = fmt.Sprintf("127.0.0.1:%d", opts.LoginPort)
 	cfg.World.FriendsServerAddress = fmt.Sprintf("127.0.0.1:%d", opts.FriendsPort)
 	cfg.World.FriendsServerEnabled = true
+	// A rev-225 pack carries the chat word filter itself. The server's default
+	// path is relative to the working directory, which means nothing here.
+	cfg.World.WordEncPath = filepath.Join(cacheDir, "client", "wordenc")
 
 	cfg.OnDemand.Enable = true
 	cfg.OnDemand.CachePath = cacheDir
