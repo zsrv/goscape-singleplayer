@@ -3,8 +3,8 @@ module github.com/zsrv/goscape-singleplayer
 go 1.27
 
 require (
-	github.com/zsrv/goscape v0.0.0-20261225000000-9208aa8c6a29
-	github.com/zsrv/goscape-client v0.0.0-20261223000000-5d7750a1cfaa
+	github.com/zsrv/goscape v0.0.0-20261225000000-75b641e329bc
+	github.com/zsrv/goscape-client v0.0.0-20261225000000-813599fe6995
 	golang.org/x/sys v0.50.0
 	google.golang.org/grpc v1.85.0
 )

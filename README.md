@@ -1,4 +1,4 @@
-# goscape-singleplayer — rev-274
+# goscape-singleplayer — rev-289
 
 A single-binary, singleplayer RuneScape: the
 [goscape](https://github.com/zsrv/goscape) server stack and the
@@ -9,8 +9,8 @@ one process, communicating over in-memory transports (or loopback TCP with
 No server to deploy, no configuration file, no account to register — run the
 binary and you are at the login screen.
 
-This branch targets **wire-protocol revision 274** and is pinned to the
-`rev-274` branches of both upstream projects. For the other revisions and the
+This branch targets **wire-protocol revision 289** and is pinned to the
+`rev-289` branches of both upstream projects. For the other revisions and the
 project overview, see the
 [`main` branch README](https://github.com/zsrv/goscape-singleplayer/blob/main/README.md).
 
@@ -40,7 +40,7 @@ that needs `--cache-dir`, exactly as described below. Embedding is opt-in via
 - **CGO** — the client links GLFW, OpenGL and ALSA. On Debian or Ubuntu, the
   system packages are the ones in
   [goscape-client's `apt-packages.txt`](https://github.com/zsrv/goscape-client/blob/main/.devcontainer/apt-packages.txt).
-- A packed revision 274 game cache, **when building from source** (see
+- A packed revision 289 game cache, **when building from source** (see
   below). Release binaries carry one already — see [Downloads](#downloads).
 
 ## Build
@@ -60,7 +60,7 @@ the game window. See [Windows](#windows) below.
 
 Building from source, you supply your own — release binaries carry one
 already; see [Downloads](#downloads). In a
-[goscape](https://github.com/zsrv/goscape) checkout on the `rev-274` branch,
+[goscape](https://github.com/zsrv/goscape) checkout on the `rev-289` branch,
 `make pack` produces one; point `--cache-dir` at its output (default
 `./data/pack`). The launcher checks for `main_file_cache.dat` there and fails
 with an actionable message if the pack is missing.
