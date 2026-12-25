@@ -3,8 +3,9 @@
 This repository is small on purpose. It contains no game logic: it is the glue
 that starts the [goscape](https://github.com/zsrv/goscape) server stack
 in-process, waits for it to become ready, starts the
-[goscape-client](https://github.com/zsrv/goscape-client) game window against it
-over loopback, and shuts the server down cleanly when the window closes.
+[goscape-client](https://github.com/zsrv/goscape-client) game window against
+it, over in-memory transports by default (or loopback with `--expose-tcp`),
+and shuts the server down cleanly when the window closes.
 
 **Most changes people want to make here belong in one of those two
 repositories instead.** Game behaviour, protocol handling, rendering and
@@ -18,8 +19,8 @@ branches, each pinned to the same-named branches of both upstreams:
 
 | Branch | Pairs with |
 |---|---|
-| `rev-274` | newest revision; default target for changes |
-| `rev-254`, `rev-245.2`, `rev-244`, `rev-225` | earlier revisions, all maintained |
+| `rev-289` | newest revision; default target for changes |
+| `rev-274`, `rev-254`, `rev-245.2`, `rev-244`, `rev-225` | earlier revisions, all maintained |
 
 Branch from the revision you are fixing. A lifecycle fix usually applies to
 every branch; fix it on the newest affected branch first and let the backports
@@ -68,9 +69,29 @@ replace (
 
 Push the upstream commits, then land the SHA pin here instead.
 
+### The content pin
+
+`content.lock` names the exact `LostCityRS/Content` commit whose game data
+release binaries embed. It is pinned, not tracked, so a given tag always
+builds the same content and the stamped provenance is known before the build
+runs.
+
+To move to newer content:
+
+```bash
+git -C /path/to/Content fetch origin 289
+git -C /path/to/Content rev-parse origin/289      # the new commit
+$EDITOR content.lock                              # update commit =
+make embed-pack && make build-embedded            # verify it packs and builds
+```
+
+Say in the commit message what changed upstream — the pin bump is the only
+record of why the shipped content moved. Do not bump the pin and change code
+in the same commit.
+
 ## Development
 
-Requirements: Go 1.26 or newer, and **CGO** — the client links GLFW, OpenGL and
+Requirements: Go 1.27 or newer, and **CGO** — the client links GLFW, OpenGL and
 ALSA. On Debian or Ubuntu the system packages are the ones listed in
 [goscape-client's `.devcontainer/apt-packages.txt`](https://github.com/zsrv/goscape-client/blob/main/.devcontainer/apt-packages.txt).
 

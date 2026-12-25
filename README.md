@@ -3,11 +3,13 @@
 A single-binary, singleplayer RuneScape: the
 [goscape](https://github.com/zsrv/goscape) server stack and the
 [goscape-client](https://github.com/zsrv/goscape-client) game client running in
-one process, talking to each other over loopback TCP.
+one process, communicating over in-memory transports (or loopback TCP with
+`--expose-tcp`).
 
-No server to deploy, no configuration file, no account to register — build the
-binary, point it at a packed game cache, and you are at the login screen. Close
-the window and the embedded server shuts down gracefully, flushing your saves.
+No server to deploy, no configuration file, no account to register — run a
+release binary, or build one and point it at a packed game cache, and you are
+at the login screen. Close the window and the embedded server shuts down
+gracefully, flushing your saves.
 
 ## Branches
 
@@ -16,6 +18,7 @@ each pinned to the same-named branches of both upstream projects:
 
 | Branch | Revision | Cache layout |
 |---|---|---|
+| [`rev-289`](https://github.com/zsrv/goscape-singleplayer/tree/rev-289) | 289 | flat, separate `wordenc` |
 | [`rev-274`](https://github.com/zsrv/goscape-singleplayer/tree/rev-274) | 274 | flat, separate `wordenc` |
 | [`rev-254`](https://github.com/zsrv/goscape-singleplayer/tree/rev-254) | 254 | flat, separate `wordenc` |
 | [`rev-245.2`](https://github.com/zsrv/goscape-singleplayer/tree/rev-245.2) | 245.2 | flat, separate `wordenc` |
@@ -27,31 +30,35 @@ instructions for that revision, including the flags that differ between them.
 
 ## Quick start
 
+A [release](https://github.com/zsrv/goscape-singleplayer/releases) binary
+carries the game content and needs nothing else. To build from source:
+
 ```bash
-git clone -b rev-274 https://github.com/zsrv/goscape-singleplayer
+git clone -b rev-289 https://github.com/zsrv/goscape-singleplayer
 cd goscape-singleplayer
 CGO_ENABLED=1 go build -o goscape-singleplayer ./cmd/goscape-singleplayer
 ./goscape-singleplayer --cache-dir /path/to/pack
 ```
 
-Requirements: Go 1.26 or newer, and **CGO** — the client links GLFW, OpenGL and
+Requirements: Go 1.27 or newer, and **CGO** — the client links GLFW, OpenGL and
 ALSA. On Debian or Ubuntu the system packages are the ones in
 [goscape-client's `apt-packages.txt`](https://github.com/zsrv/goscape-client/blob/main/.devcontainer/apt-packages.txt).
 
-**This repository ships no game assets.** You supply the packed cache; `make
-pack` in a [goscape](https://github.com/zsrv/goscape) checkout on the matching
-revision branch produces one.
+**A build from source contains no game assets.** You supply the packed cache;
+`make pack` in a [goscape](https://github.com/zsrv/goscape) checkout on the
+matching revision branch produces one.
 
 ## How the pieces fit
 
-This repository contains no game logic. It is roughly 400 lines of launcher:
+This repository contains no game logic. It is the launcher:
 
 - `internal/server` builds the goscape app configuration for a self-contained
   stack — `world`, `login`, `friends`, `ondemand` and SQLite, every module
-  enabled, every listener on `127.0.0.1`, all state rooted under `--data-dir` —
-  and owns the embedded server's start, readiness and shutdown.
+  enabled, on in-memory transports (`internal/inproc`) unless `--expose-tcp`
+  asks for loopback listeners, all state rooted under `--data-dir` — and owns
+  the embedded server's start, readiness and shutdown.
 - `cmd/goscape-singleplayer` starts that server, waits for it to report ready,
-  then opens the client window against loopback. Three paths can end the
+  then opens the client window against it. Three paths can end the
   process — the window closing, a signal, or a server module failing — and all
   three converge on one `sync.Once` so the server stops exactly once and player
   saves always flush before exit.
@@ -64,10 +71,11 @@ covers how those pins are maintained.
 ## Security
 
 This is a singleplayer launcher and its trust model is one trusted user on one
-machine. Every listener binds `127.0.0.1` and no flag can move it — but the
-internal `login` and `friends` gRPC services have no authentication, and
-accounts auto-register by design. [`SECURITY.md`](SECURITY.md) has the details,
-including what loopback binding does not protect against on a shared machine.
+machine. By default there is no listener at all. `--expose-tcp` opens loopback
+ports, whose internal `login` and `friends` gRPC services have no
+authentication, and accounts auto-register by design.
+[`SECURITY.md`](SECURITY.md) has the details, including what loopback binding
+does not protect against on a shared machine.
 
 To run goscape for more than one player, run the real server instead of this
 launcher.
@@ -78,5 +86,5 @@ MIT — see [LICENSE](LICENSE). This launcher combines two MIT-licensed projects
 derived from [Lost City](https://github.com/LostCityRS)'s work; [`NOTICE`](NOTICE)
 carries the attribution. The original RuneScape client and server are the
 intellectual property of Jagex Ltd; this is an unofficial, fan-made
-preservation and study effort, not affiliated with or endorsed by Jagex, and it
-distributes no Jagex game assets.
+preservation and study effort, not affiliated with or endorsed by Jagex. The
+NOTICE says what release binaries embed.
