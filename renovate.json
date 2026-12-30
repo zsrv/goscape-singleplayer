@@ -1,0 +1,51 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "One pull request a month for each branch, with everything but major versions in it, and a separate one at once for a known vulnerability. Every revision has a branch of its own, and this file on main is for all of them. Nothing is merged by itself.",
+  "extends": [
+    "config:recommended",
+    "group:allNonMajor",
+    "schedule:monthly",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(build)",
+    ":semanticCommitScopeDisabled"
+  ],
+  "baseBranchPatterns": [
+    "main",
+    "/^rev-.+$/"
+  ],
+  "minimumReleaseAge": "7 days",
+  "osvVulnerabilityAlerts": true,
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The scanner that `make vulncheck` runs",
+      "managerFilePatterns": [
+        "/^Makefile$/"
+      ],
+      "matchStrings": [
+        "GOVULNCHECK_VERSION\\s*:=\\s*(?<currentValue>v\\S+)"
+      ],
+      "depNameTemplate": "golang.org/x/vuln",
+      "datasourceTemplate": "go"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The server and the client are taken from the branch of the same revision, by hand; the newest commit of their default branch has no code",
+      "matchPackageNames": [
+        "github.com/zsrv/**"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "A major version is asked for on the dependency dashboard first",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
