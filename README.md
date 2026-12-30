@@ -18,6 +18,7 @@ each pinned to the same-named branches of both upstream projects:
 
 | Branch | Revision | Cache layout |
 |---|---|---|
+| [`rev-291`](https://github.com/zsrv/goscape-singleplayer/tree/rev-291) | 291 | flat, separate `wordenc` |
 | [`rev-289`](https://github.com/zsrv/goscape-singleplayer/tree/rev-289) | 289 | flat, separate `wordenc` |
 | [`rev-274`](https://github.com/zsrv/goscape-singleplayer/tree/rev-274) | 274 | flat, separate `wordenc` |
 | [`rev-254`](https://github.com/zsrv/goscape-singleplayer/tree/rev-254) | 254 | flat, separate `wordenc` |
@@ -34,7 +35,7 @@ A [release](https://github.com/zsrv/goscape-singleplayer/releases) binary
 carries the game content and needs nothing else. To build from source:
 
 ```bash
-git clone -b rev-289 https://github.com/zsrv/goscape-singleplayer
+git clone -b rev-291 https://github.com/zsrv/goscape-singleplayer
 cd goscape-singleplayer
 CGO_ENABLED=1 go build -o goscape-singleplayer ./cmd/goscape-singleplayer
 ./goscape-singleplayer --cache-dir /path/to/pack
