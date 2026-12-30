@@ -14,8 +14,8 @@ handling of cache data, it almost certainly belongs upstream instead — see
 ## Supported branches
 
 Each `rev-N` branch pairs with the same-named branches of
-[goscape](https://github.com/zsrv/goscape) and
-[goscape-client](https://github.com/zsrv/goscape-client), pinned by exact
+[goscape](https://github.com/goscape/goscape) and
+[goscape-client](https://github.com/goscape/goscape-client), pinned by exact
 version in `go.mod`. All of them are maintained. `main` carries documentation
 only.
 
@@ -57,7 +57,7 @@ What that model does **not** cover, and **only under `--expose-tcp`**:
 
 If you want to run goscape for more than one player, run the real server
 instead of this launcher, and read
-[goscape's SECURITY.md](https://github.com/zsrv/goscape/blob/main/SECURITY.md)
+[goscape's SECURITY.md](https://github.com/goscape/goscape/blob/main/SECURITY.md)
 first.
 
 ## Known weak defaults
@@ -89,9 +89,9 @@ saves — is a bug here.
 Out of scope, and better reported upstream:
 
 - the RS2 protocol, RuneScript execution, the world/login/friends/ondemand
-  modules → [goscape](https://github.com/zsrv/goscape/security)
+  modules → [goscape](https://github.com/goscape/goscape/security)
 - client-side cache parsing, rendering, input handling →
-  [goscape-client](https://github.com/zsrv/goscape-client/security)
+  [goscape-client](https://github.com/goscape/goscape-client/security)
 
 Exposing a loopback port to a network you do not control is a deployment
 choice, not a vulnerability in this code.

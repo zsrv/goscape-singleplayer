@@ -1,8 +1,8 @@
 # goscape-singleplayer
 
 A single-binary, singleplayer RuneScape: the
-[goscape](https://github.com/zsrv/goscape) server stack and the
-[goscape-client](https://github.com/zsrv/goscape-client) game client running in
+[goscape](https://github.com/goscape/goscape) server stack and the
+[goscape-client](https://github.com/goscape/goscape-client) game client running in
 one process, communicating over in-memory transports (or loopback TCP with
 `--expose-tcp`).
 
@@ -18,24 +18,24 @@ each pinned to the same-named branches of both upstream projects:
 
 | Branch | Revision | Cache layout |
 |---|---|---|
-| [`rev-291`](https://github.com/zsrv/goscape-singleplayer/tree/rev-291) | 291 | flat, separate `wordenc` |
-| [`rev-289`](https://github.com/zsrv/goscape-singleplayer/tree/rev-289) | 289 | flat, separate `wordenc` |
-| [`rev-274`](https://github.com/zsrv/goscape-singleplayer/tree/rev-274) | 274 | flat, separate `wordenc` |
-| [`rev-254`](https://github.com/zsrv/goscape-singleplayer/tree/rev-254) | 254 | flat, separate `wordenc` |
-| [`rev-245.2`](https://github.com/zsrv/goscape-singleplayer/tree/rev-245.2) | 245.2 | flat, separate `wordenc` |
-| [`rev-244`](https://github.com/zsrv/goscape-singleplayer/tree/rev-244) | 244 | flat, separate `wordenc` |
-| [`rev-225`](https://github.com/zsrv/goscape-singleplayer/tree/rev-225) | 225 | split `client/` + `server/`, `wordenc` inside the cache |
+| [`rev-291`](https://github.com/goscape/goscape-singleplayer/tree/rev-291) | 291 | flat, separate `wordenc` |
+| [`rev-289`](https://github.com/goscape/goscape-singleplayer/tree/rev-289) | 289 | flat, separate `wordenc` |
+| [`rev-274`](https://github.com/goscape/goscape-singleplayer/tree/rev-274) | 274 | flat, separate `wordenc` |
+| [`rev-254`](https://github.com/goscape/goscape-singleplayer/tree/rev-254) | 254 | flat, separate `wordenc` |
+| [`rev-245.2`](https://github.com/goscape/goscape-singleplayer/tree/rev-245.2) | 245.2 | flat, separate `wordenc` |
+| [`rev-244`](https://github.com/goscape/goscape-singleplayer/tree/rev-244) | 244 | flat, separate `wordenc` |
+| [`rev-225`](https://github.com/goscape/goscape-singleplayer/tree/rev-225) | 225 | split `client/` + `server/`, `wordenc` inside the cache |
 
 All of them are maintained. Each branch's README has the build and run
 instructions for that revision, including the flags that differ between them.
 
 ## Quick start
 
-A [release](https://github.com/zsrv/goscape-singleplayer/releases) binary
+A [release](https://github.com/goscape/goscape-singleplayer/releases) binary
 carries the game content and needs nothing else. To build from source:
 
 ```bash
-git clone -b rev-291 https://github.com/zsrv/goscape-singleplayer
+git clone -b rev-291 https://github.com/goscape/goscape-singleplayer
 cd goscape-singleplayer
 CGO_ENABLED=1 go build -o goscape-singleplayer ./cmd/goscape-singleplayer
 ./goscape-singleplayer --cache-dir /path/to/pack
@@ -43,10 +43,10 @@ CGO_ENABLED=1 go build -o goscape-singleplayer ./cmd/goscape-singleplayer
 
 Requirements: Go 1.27 or newer, and **CGO** — the client links GLFW, OpenGL and
 ALSA. On Debian or Ubuntu the system packages are the ones in
-[goscape-client's `apt-packages.txt`](https://github.com/zsrv/goscape-client/blob/main/.devcontainer/apt-packages.txt).
+[goscape-client's `apt-packages.txt`](https://github.com/goscape/goscape-client/blob/main/.devcontainer/apt-packages.txt).
 
 **A build from source contains no game assets.** You supply the packed cache;
-`make pack` in a [goscape](https://github.com/zsrv/goscape) checkout on the
+`make pack` in a [goscape](https://github.com/goscape/goscape) checkout on the
 matching revision branch produces one.
 
 ## How the pieces fit

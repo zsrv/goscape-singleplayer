@@ -1,9 +1,9 @@
 # Contributing to goscape-singleplayer
 
 This repository is small on purpose. It contains no game logic: it is the glue
-that starts the [goscape](https://github.com/zsrv/goscape) server stack
+that starts the [goscape](https://github.com/goscape/goscape) server stack
 in-process, waits for it to become ready, starts the
-[goscape-client](https://github.com/zsrv/goscape-client) game window against
+[goscape-client](https://github.com/goscape/goscape-client) game window against
 it, over in-memory transports by default (or loopback with `--expose-tcp`),
 and shuts the server down cleanly when the window closes.
 
@@ -93,7 +93,7 @@ in the same commit.
 
 Requirements: Go 1.27 or newer, and **CGO** — the client links GLFW, OpenGL and
 ALSA. On Debian or Ubuntu the system packages are the ones listed in
-[goscape-client's `.devcontainer/apt-packages.txt`](https://github.com/zsrv/goscape-client/blob/main/.devcontainer/apt-packages.txt).
+[goscape-client's `.devcontainer/apt-packages.txt`](https://github.com/goscape/goscape-client/blob/main/.devcontainer/apt-packages.txt).
 
 ```bash
 CGO_ENABLED=1 go build -o goscape-singleplayer ./cmd/goscape-singleplayer
