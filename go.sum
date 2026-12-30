@@ -110,10 +110,12 @@ github.com/twmb/franz-go/pkg/kmsg v1.15.1 h1:3sj7ekbH33t73nsBcHS0wtp/PyMIViHLNIt
 github.com/twmb/franz-go/pkg/kmsg v1.15.1/go.mod h1:sGkGxKexpRLBThFHJLjjywcyfkK09qB/g+X+wFWZQ/A=
 github.com/twmb/franz-go/plugin/kotel v1.7.1 h1:bVJ/qai5rNIkAxMX+Em2fsMOe1v6n12N9c9Rm6upv0E=
 github.com/twmb/franz-go/plugin/kotel v1.7.1/go.mod h1:Cq5tsiazIWro0y/SNpYEwoVW0C6KK1dIYyhccDXV9bs=
-github.com/zsrv/goscape v0.0.0-20261225000000-d8ce0f6ce76e h1:n5P7mrz3UcbuZuOE3eOqPtcLB/PSNsOjvAq77BnTdek=
-github.com/zsrv/goscape v0.0.0-20261225000000-d8ce0f6ce76e/go.mod h1:57H2hxhd60OB44w01+19iMmxNI/oeT1XRYVxFl6oj8w=
-github.com/zsrv/goscape-client v0.0.0-20261225000000-237a763c9ae7 h1:pBZvXRrstE1P7hJQWBt5A5cF+14f9YsWecNROXdUOsU=
-github.com/zsrv/goscape-client v0.0.0-20261225000000-237a763c9ae7/go.mod h1:CnjvRNVSrCtzqxRzDM7xnx2I2kFVGcj1ZPvOHCmAALs=
+github.com/yuin/goldmark v1.8.6 h1:d0VcaP1sx9GkFVkoW+KtggpGi2KZ965i14b0+bDQST4=
+github.com/yuin/goldmark v1.8.6/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
+github.com/zsrv/goscape v0.0.0-20261230000000-3ffb0bdbe987 h1:J9Nfzqj+Bl2VqnIcScJe/1MR2YH9taT4XYnh1Y2aP0Q=
+github.com/zsrv/goscape v0.0.0-20261230000000-3ffb0bdbe987/go.mod h1:mbu6ATVqUoBJhwZ1LtHU+YBzFElBQGjN/oK1Spx9j1c=
+github.com/zsrv/goscape-client v0.0.0-20261225000000-15ca92230a9f h1:IfBPLUrDxSY9IDoewnLy6k9iSDcnLyMbigEKjY0MuiA=
+github.com/zsrv/goscape-client v0.0.0-20261225000000-15ca92230a9f/go.mod h1:CnjvRNVSrCtzqxRzDM7xnx2I2kFVGcj1ZPvOHCmAALs=
 go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=
 go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 h1:LxwW/9ctSCv+QkE/cLR7M91ZIkXNMqJtEMi1vCw9U8s=
