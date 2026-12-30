@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/zsrv/goscape-singleplayer/internal/inproc"
 	"github.com/zsrv/goscape/cmd/goscape/app"
@@ -20,6 +21,21 @@ const (
 	EndpointOndemand = "ondemand"
 	EndpointLogin    = "login"
 	EndpointFriends  = "friends"
+)
+
+const (
+	// saveTimeout is how long the world tries to hand over a character's save
+	// when the game is closed. The login service is in this same process, so it
+	// takes no time unless the save cannot be written at all — a full disk, say.
+	// The server's own default of a minute is for a login service on another
+	// machine that is being restarted.
+	saveTimeout = 10 * time.Second
+
+	// StopTimeout is how long to wait for Stop. It has to be longer than
+	// saveTimeout: the process ends when it is over, and by then the server
+	// should have said in its log what it could not save, and closed the
+	// database.
+	StopTimeout = 2 * saveTimeout
 )
 
 // Options configures the embedded server stack. By default no listener binds
@@ -77,6 +93,7 @@ func NewConfig(opts Options) (*app.Config, error) {
 	// A rev-225 pack carries the chat word filter itself. The server's default
 	// path is relative to the working directory, which means nothing here.
 	cfg.World.WordEncPath = filepath.Join(cacheDir, "client", "wordenc")
+	cfg.World.ShutdownSaveTimeout = saveTimeout
 
 	cfg.OnDemand.Enable = true
 	cfg.OnDemand.CachePath = cacheDir

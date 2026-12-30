@@ -54,6 +54,12 @@ func TestNewConfigWiresLoopbackStack(t *testing.T) {
 		t.Error("World.FriendsServerEnabled = false, want true")
 	}
 
+	// The world has to be done with its saves, or have given up on them, before
+	// the launcher stops waiting and the process ends.
+	if got := cfg.World.ShutdownSaveTimeout; got <= 0 || got >= StopTimeout {
+		t.Errorf("World.ShutdownSaveTimeout = %v, want less than StopTimeout, %v", got, StopTimeout)
+	}
+
 	// /rs2.cgi must advertise the real game port (app.CheckConfig invariant).
 	if cfg.OnDemand.Port != cfg.World.TCPListenPort {
 		t.Errorf("OnDemand.Port = %d, want %d", cfg.OnDemand.Port, cfg.World.TCPListenPort)

@@ -451,7 +451,7 @@ func main() {
 	)
 	stopServer := func() {
 		stopOnce.Do(func() {
-			if err := srv.Stop(10 * time.Second); err != nil {
+			if err := srv.Stop(server.StopTimeout); err != nil {
 				logger.Error("server shutdown", "err", err)
 				stopFailed = true
 			}
