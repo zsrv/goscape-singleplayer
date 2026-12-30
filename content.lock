@@ -2,5 +2,5 @@
 # says what changed upstream; `make embed-pack` reads this file, and the
 # release workflow stamps the commit into the binary.
 repo   = LostCityRS/Content
-branch = 289
-commit = a922d4220611f13384058fed2843c512cd06cca1
+branch = 291
+commit = 53addb8621847fc68172a150aa5b2266c1f78f04
