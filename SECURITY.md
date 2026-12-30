@@ -5,7 +5,7 @@
 Report privately through GitHub: **Security → Report a vulnerability** on this
 repository. Please do not open a public issue for anything exploitable.
 
-Include the revision branch you are on (`rev-225` … `rev-289`).
+Include the revision branch you are on (`rev-225` … `rev-291`).
 
 If the problem is in the game protocol, the world server, or the client's
 handling of cache data, it almost certainly belongs upstream instead — see
