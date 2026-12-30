@@ -87,6 +87,11 @@ jobs:
     needs: pack
     name: build ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
+    env:
+      # The oldest macOS the program starts on, for clang; the other systems do not
+      # look at it. Left out, it is the macOS of the runner. 13 is the oldest one
+      # that Go 1.27 supports.
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
     strategy:
       fail-fast: false
       matrix:
@@ -250,6 +255,19 @@ jobs:
           echo "PE subsystem: $sub"
           if [ "$sub" != 2 ]; then
             echo "expected 2 (WINDOWS_GUI); 3 means the -H windowsgui ldflag was lost" >&2
+            exit 1
+          fi
+
+      # A program that asks for a newer macOS than the Mac has may not start there.
+      - name: Verify which macOS the program asks for
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          got=$(otool -l goscape-singleplayer | awk '$1 == "minos" {print $2}')
+          echo "needs macOS $got"
+          if [ "$got" != "$MACOSX_DEPLOYMENT_TARGET" ]; then
+            echo "expected macOS $MACOSX_DEPLOYMENT_TARGET" >&2
             exit 1
           fi
 
