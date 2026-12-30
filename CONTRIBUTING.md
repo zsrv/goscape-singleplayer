@@ -19,8 +19,8 @@ branches, each pinned to the same-named branches of both upstreams:
 
 | Branch | Pairs with |
 |---|---|
-| `rev-289` | newest revision; default target for changes |
-| `rev-274`, `rev-254`, `rev-245.2`, `rev-244`, `rev-225` | earlier revisions, all maintained |
+| `rev-291` | newest revision; default target for changes |
+| `rev-289`, `rev-274`, `rev-254`, `rev-245.2`, `rev-244`, `rev-225` | earlier revisions, all maintained |
 
 Branch from the revision you are fixing. A lifecycle fix usually applies to
 every branch; fix it on the newest affected branch first and let the backports
@@ -79,8 +79,8 @@ runs.
 To move to newer content:
 
 ```bash
-git -C /path/to/Content fetch origin 289
-git -C /path/to/Content rev-parse origin/289      # the new commit
+git -C /path/to/Content fetch origin 291
+git -C /path/to/Content rev-parse origin/291      # the new commit
 $EDITOR content.lock                              # update commit =
 make embed-pack && make build-embedded            # verify it packs and builds
 ```
