@@ -11,23 +11,23 @@ modules this binary depends on.
 goscape — the server
 -----------------------------------------------------------------------
 
-https://github.com/zsrv/goscape, MIT-licensed. A from-scratch Go rewrite of the
+https://github.com/goscape/goscape, MIT-licensed. A from-scratch Go rewrite of the
 Lost City TypeScript RuneScape server (https://github.com/LostCityRS/Engine-TS,
 MIT). Its NOTICE additionally covers the pkg/dskit port of Grafana's
 Apache-2.0 dskit and its build scaffolding:
 
-    https://github.com/zsrv/goscape/blob/main/NOTICE
+    https://github.com/goscape/goscape/blob/main/NOTICE
 
 -----------------------------------------------------------------------
 goscape-client — the game client
 -----------------------------------------------------------------------
 
-https://github.com/zsrv/goscape-client, MIT-licensed. A Go port of the
+https://github.com/goscape/goscape-client, MIT-licensed. A Go port of the
 RuneScape 2 client, translated from the Lost City project's Client-Java and
 Client-TS (https://github.com/LostCityRS). See its NOTICE for the full
 attribution, including the Client-TS license text:
 
-    https://github.com/zsrv/goscape-client/blob/main/NOTICE
+    https://github.com/goscape/goscape-client/blob/main/NOTICE
 
 -----------------------------------------------------------------------
 Lost City — Content
