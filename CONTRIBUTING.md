@@ -1,9 +1,9 @@
 # Contributing to goscape-singleplayer
 
 This repository is small on purpose. It contains no game logic: it is the glue
-that starts the [goscape](https://github.com/zsrv/goscape) server stack
+that starts the [goscape](https://github.com/goscape/goscape) server stack
 in-process, waits for it to become ready, starts the
-[goscape-client](https://github.com/zsrv/goscape-client) game window against
+[goscape-client](https://github.com/goscape/goscape-client) game window against
 it, over in-memory transports by default (or loopback with `--expose-tcp`),
 and shuts the server down cleanly when the window closes.
 
@@ -28,13 +28,14 @@ follow.
 
 ## The dependency pins
 
-Both upstreams are public Go modules but carry no semver tags, so `go.mod`
+Both upstreams are public Go modules (their module paths still begin with
+`github.com/zsrv`, where the repositories were at first) but carry no semver tags, so `go.mod`
 pins them by pseudo-version — an exact commit, checksummed in `go.sum`:
 
 ```
 require (
-	github.com/zsrv/goscape        v0.0.0-20260831000000-af44e1b01c2b
-	github.com/zsrv/goscape-client v0.0.0-20260710000000-b45631d32ee3
+	github.com/zsrv/goscape        v0.0.0-<date>-<commit>
+	github.com/zsrv/goscape-client v0.0.0-<date>-<commit>
 )
 ```
 
@@ -93,7 +94,7 @@ in the same commit.
 
 Requirements: Go 1.27 or newer, and **CGO** — the client links GLFW, OpenGL and
 ALSA. On Debian or Ubuntu the system packages are the ones listed in
-[goscape-client's `.devcontainer/apt-packages.txt`](https://github.com/zsrv/goscape-client/blob/main/.devcontainer/apt-packages.txt).
+[goscape-client's `.devcontainer/apt-packages.txt`](https://github.com/goscape/goscape-client/blob/rev-244/.devcontainer/apt-packages.txt).
 
 ```bash
 CGO_ENABLED=1 go build -o goscape-singleplayer ./cmd/goscape-singleplayer
@@ -108,16 +109,17 @@ goscape's `make pack` produces one. See the README for the flags.
 | You changed | Run |
 |---|---|
 | any Go code | `gofmt -l .` (must be empty), `go vet ./...`, `go test ./...` |
-| the lifecycle in `cmd/` | build it and confirm the window closes cleanly: the server must stop before the process exits, or saves are lost |
-| `go.mod` pins | `go mod tidy`, then a full build and test against the new pins |
+| the lifecycle in `cmd/` | `make start-check`, and close the window by hand: the server must stop before the process exits, or saves are lost |
+| `go.mod` pins or `content.lock` | `go mod tidy`, `make embed-pack build-embedded start-check`, and the tests against the new pins |
 
-CI runs the build, tests, `gofmt` and `go vet` on every `rev-*` branch.
+CI runs the build, tests, `gofmt` and `go vet` on every `rev-*` branch, packs
+the content, and starts the program on a virtual screen.
 
-The exit paths are the subtle part of this program. There are three of them —
-window close, signal, and server failure — and they all converge on a single
-`sync.Once` so the server stops exactly once. `cmd/goscape-singleplayer/main.go`
-documents them at the top; if you change any of them, say in the pull request
-which of the three you tested.
+The exit paths are the subtle part of this program. There are four of them —
+window close, signal, server failure, and a client that cannot go on — and they
+all go through `cmd/goscape-singleplayer/ending.go`, so that the server stops
+exactly once and the exit code is that of what came first. If you change any of
+them, say in the pull request which of the four you tested.
 
 ## Commits and pull requests
 
