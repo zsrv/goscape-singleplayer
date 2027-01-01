@@ -105,12 +105,14 @@ embed-pack: ## pack the pinned Content revision into $(BUNDLE_DIR)
 # module root's public/ into the bundle's own public/ member. Embedding the SoundFont is what lets a release binary put it
 # where the ondemand static root can serve it, instead of every user sourcing
 # a 3 MB file by hand to get music.
+# (go list names the module's folder only once the module is downloaded.)
 	set -euo pipefail; \
 	WORK=$$(mktemp -d); \
 	trap 'rm -rf "$$WORK"' EXIT; \
 	git clone --filter=blob:none --no-checkout \
 	    https://github.com/$(CONTENT_REPO).git "$$WORK"; \
 	git -C "$$WORK" checkout --detach $(CONTENT_COMMIT); \
+	go mod download github.com/zsrv/goscape; \
 	GOSCAPE_DIR=$$(go list -m -f '{{.Dir}}' github.com/zsrv/goscape); \
 	GOSCAPE_RAW=$$GOSCAPE_DIR/data/raw; \
 	CGO_ENABLED=0 go run github.com/zsrv/goscape/cmd/goscape-cli pack \
