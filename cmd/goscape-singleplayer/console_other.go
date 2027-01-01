@@ -20,3 +20,8 @@ func setupConsole(bool) bool { return true }
 // fd 2 writes — panic traces — because that needs dup2, and pulling in
 // x/sys/unix for a path nothing currently takes is not a trade worth making.
 func redirectStdio(f *os.File) { os.Stdout, os.Stderr = f, f }
+
+// showMessage is for the one way of starting this program that leaves nobody
+// at a terminal and is known to: Windows' Explorer. Elsewhere the log file has
+// to do.
+func showMessage(string) {}
