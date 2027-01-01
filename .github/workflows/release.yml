@@ -121,7 +121,8 @@ jobs:
             libx11-dev libx11-xcb-dev libxkbcommon-x11-dev \
             libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev \
             libxxf86vm-dev \
-            libasound2-dev
+            libasound2-dev \
+            xvfb imagemagick libgl1-mesa-dri
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -235,6 +236,13 @@ jobs:
           "$bin" -version > version.txt 2>&1
           cat version.txt
           grep -q "embedded:  yes" version.txt
+
+      # This very program, with the pack that was embedded into it. The other
+      # systems' runners have no screen that a program can be started on
+      # without somebody logged in.
+      - name: Start it on a virtual screen
+        if: runner.os == 'Linux'
+        run: tools/start-check.sh ./goscape-singleplayer
 
       # The only automated check that the console window is actually gone:
       # read the PE subsystem field straight out of the header. 2 is
