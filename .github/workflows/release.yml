@@ -34,6 +34,8 @@ jobs:
           # The newest patch release, as in go.yml: what the gate scanned is
           # what the release is built with.
           check-latest: true
+          # Nothing that another workflow left behind goes into a release.
+          cache: false
 
       # Go is the whole toolchain: the packer generates the server-only
       # pack/*.pack ID indexes itself, so a bare Content clone is enough.
@@ -114,6 +116,8 @@ jobs:
           # The newest patch release, as in go.yml: what the gate scanned is
           # what the release is built with.
           check-latest: true
+          # Nothing that another workflow left behind goes into a release.
+          cache: false
 
       - name: Install native build dependencies (Linux)
         if: runner.os == 'Linux'
@@ -312,8 +316,14 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: write # create the release
+      id-token: write # say to the signer who we are
+      attestations: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       # pattern excludes the pack job's "bundle" artifact: every real target
       # name (linux-amd64, darwin-arm64, ...) contains a hyphen and "bundle"
       # does not, so an unscoped download here can't pull the packed content
@@ -353,10 +363,16 @@ jobs:
           sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
           mv "$RUNNER_TEMP/SHA256SUMS" .
 
+      # GitHub signs that this workflow built them from this commit.
+      - name: Attest the archives
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/SHA256SUMS
+
       - name: Publish release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ github.ref_name }}
-        run: gh release create "$VERSION" dist/* --generate-notes
+        run: tools/release.sh "$VERSION" dist/*
