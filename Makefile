@@ -76,7 +76,7 @@ CONTENT_LDFLAGS = \
     -X $(CPREFIX).Branch=$(CONTENT_BRANCH) \
     -X $(CPREFIX).Commit=$(CONTENT_COMMIT)
 
-.PHONY: help build build-embedded embed-pack embed-pack-fixture start-check test check-workflows vulncheck clean
+.PHONY: help build build-embedded embed-pack embed-pack-fixture start-check test notices check-notices check-workflows vulncheck clean
 
 help: ## list targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-20s %s\n", $$1, $$2}'
@@ -129,6 +129,15 @@ embed-pack-fixture: ## install the tiny CI fixture as the bundle
 
 start-check: ## start the built program on a virtual screen and see the title screen (Linux)
 	tools/start-check.sh ./$(BIN)
+
+# What is linked differs by system, so the file is made for the one it goes
+# along with (GOOS and GOARCH of `make` decide, like for a build).
+notices: ## write THIRD_PARTY_NOTICES for the program
+	CGO_ENABLED=1 go run ./tools/notices -o THIRD_PARTY_NOTICES $(CMD)
+
+check-notices: ## fail if something that is linked has no licence text
+	CGO_ENABLED=1 go run ./tools/notices -check \
+	    -targets linux/amd64,linux/arm64,darwin/amd64,darwin/arm64,windows/amd64 $(CMD)
 
 test: ## run the test suite
 	CGO_ENABLED=1 go test ./...

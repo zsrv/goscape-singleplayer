@@ -2,6 +2,8 @@
 # Anchored: `go build -o goscape-singleplayer` writes it to the repo root.
 /goscape-singleplayer
 *.exe
+# Written by `make notices` for the release archives.
+/THIRD_PARTY_NOTICES
 
 # === Runtime state ===
 # The world database (goscape.db*), player saves and the ondemand public dir
