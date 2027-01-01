@@ -77,7 +77,7 @@ CONTENT_LDFLAGS = \
     -X $(CPREFIX).Branch=$(CONTENT_BRANCH) \
     -X $(CPREFIX).Commit=$(CONTENT_COMMIT)
 
-.PHONY: help build build-embedded embed-pack embed-pack-fixture test check-workflows vulncheck clean
+.PHONY: help build build-embedded embed-pack embed-pack-fixture start-check test check-workflows vulncheck clean
 
 help: ## list targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk -F':.*?## ' '{printf "  %-20s %s\n", $$1, $$2}'
@@ -127,6 +127,9 @@ embed-pack-fixture: ## install the tiny CI fixture as the bundle
 	mkdir -p $(BUNDLE_DIR)
 	cp -R internal/content/testdata/fixturebundle/. $(BUNDLE_DIR)/
 	touch $(MARKER)
+
+start-check: ## start the built program on a virtual screen and see the title screen (Linux)
+	tools/start-check.sh ./$(BIN)
 
 test: ## run the test suite
 	CGO_ENABLED=1 go test ./...
