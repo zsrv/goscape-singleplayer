@@ -51,7 +51,7 @@ const attachParentProcess = ^uintptr(0)
 // reports whether standard output ended up usable.
 //
 // Standard output is what decides the return value, because it is what the
-// fallback log is a fallback for: server.NewLogger writes to os.Stdout.
+// fallback log is a fallback for: the server's log goes to os.Stdout.
 func setupConsole(want bool) bool {
 	needOut := stdHandleMissing(windows.STD_OUTPUT_HANDLE)
 	needErr := stdHandleMissing(windows.STD_ERROR_HANDLE)
@@ -116,11 +116,9 @@ func callBool(p *windows.LazyProc, args ...uintptr) bool {
 //     and fd 2 through GetStdHandle on every single write
 //     (runtime/os_windows.go), and never consults os.Stdout or os.Stderr — so
 //     this call, not the assignment below, is what makes a panic trace or a
-//     fatal runtime error reach the console. That matters here specifically:
-//     runWindow re-panics on a GLFW failure precisely so the operator sees
-//     why, and without this the trace would be written to nothing.
-//   - The os.File assignment is what Go code sees: server.NewLogger's
-//     os.Stdout argument, and every fmt.Fprintf(os.Stderr, ...) in main.
+//     fatal runtime error reach the console.
+//   - The os.File assignment is what Go code sees: everything in output.go,
+//     and the client's own prints.
 //
 // os.NewFile is doing more than wrapping a handle. It calls GetConsoleMode and,
 // for a console, routes writes through WriteConsole with UTF-16 conversion
@@ -156,4 +154,15 @@ func redirectStdio(f *os.File) {
 	_ = windows.SetStdHandle(windows.STD_OUTPUT_HANDLE, h)
 	_ = windows.SetStdHandle(windows.STD_ERROR_HANDLE, h)
 	os.Stdout, os.Stderr = f, f
+}
+
+// showMessage shows text in a window of its own and waits for the OK. It needs
+// neither a console nor OpenGL, so it works when the game's window does not.
+func showMessage(text string) {
+	t, err := windows.UTF16PtrFromString(text)
+	if err != nil {
+		return
+	}
+	caption, _ := windows.UTF16PtrFromString("goscape-singleplayer")
+	_, _ = windows.MessageBox(0, t, caption, windows.MB_OK|windows.MB_ICONERROR|windows.MB_SETFOREGROUND)
 }
