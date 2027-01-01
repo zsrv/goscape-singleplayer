@@ -24,7 +24,9 @@ checkout, nothing else to install.
 
 Every release has a `SHA256SUMS` beside its archives: `sha256sum -c SHA256SUMS
 --ignore-missing` (on macOS `shasum -a 256 -c`) says whether what you downloaded
-is what was published.
+is what was published, and GitHub's command line tool whether it was built here:
+
+    gh attestation verify goscape-singleplayer-*.tar.gz --repo goscape/goscape-singleplayer
 
 The content is extracted once to `<data-dir>/content/` on first run; later
 starts reuse it. To see which Content revision a binary carries:
