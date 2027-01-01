@@ -1,8 +1,8 @@
 # goscape-singleplayer — rev-254
 
 A single-binary, singleplayer RuneScape: the
-[goscape](https://github.com/zsrv/goscape) server stack and the
-[goscape-client](https://github.com/zsrv/goscape-client) game client running in
+[goscape](https://github.com/goscape/goscape) server stack and the
+[goscape-client](https://github.com/goscape/goscape-client) game client running in
 one process, communicating over in-memory transports (or loopback TCP with
 `--expose-tcp`).
 
@@ -12,7 +12,7 @@ binary and you are at the login screen.
 This branch targets **wire-protocol revision 254** and is pinned to the
 `rev-254` branches of both upstream projects. For the other revisions and the
 project overview, see the
-[`main` branch README](https://github.com/zsrv/goscape-singleplayer/blob/main/README.md).
+[`main` branch README](https://github.com/goscape/goscape-singleplayer/blob/main/README.md).
 
 ## Downloads
 
@@ -21,6 +21,10 @@ run it, and you are at the login screen. No cache to build, no goscape
 checkout, nothing else to install.
 
     ./goscape-singleplayer
+
+Every release has a `SHA256SUMS` beside its archives: `sha256sum -c SHA256SUMS
+--ignore-missing` (on macOS `shasum -a 256 -c`) says whether what you downloaded
+is what was published.
 
 The content is extracted once to `<data-dir>/content/` on first run; later
 starts reuse it. To see which Content revision a binary carries:
@@ -39,7 +43,7 @@ that needs `--cache-dir`, exactly as described below. Embedding is opt-in via
 - Go 1.27 or newer
 - **CGO** — the client links GLFW, OpenGL and ALSA. On Debian or Ubuntu, the
   system packages are the ones in
-  [goscape-client's `apt-packages.txt`](https://github.com/zsrv/goscape-client/blob/main/.devcontainer/apt-packages.txt).
+  [goscape-client's `apt-packages.txt`](https://github.com/goscape/goscape-client/blob/rev-254/.devcontainer/apt-packages.txt).
 - A packed revision 254 game cache, **when building from source** (see
   below). Release binaries carry one already — see [Downloads](#downloads).
 
@@ -60,7 +64,7 @@ the game window. See [Windows](#windows) below.
 
 Building from source, you supply your own — release binaries carry one
 already; see [Downloads](#downloads). In a
-[goscape](https://github.com/zsrv/goscape) checkout on the `rev-254` branch,
+[goscape](https://github.com/goscape/goscape) checkout on the `rev-254` branch,
 `make pack` produces one; point `--cache-dir` at its output (default
 `./data/pack`). The launcher checks for `main_file_cache.dat` there and fails
 with an actionable message if the pack is missing.
@@ -89,11 +93,26 @@ there is never overwritten, so your own SoundFont survives upgrades.
 ./goscape-singleplayer --cache-dir ../goscape/data/pack
 ```
 
-The world database and your character's saves live under `--data-dir`
-(default `./data`). **Accounts auto-register**: type any username and password
-at the login screen and the character is created on first login. Closing the
-window shuts the server down gracefully — saves flush — before the process
-exits.
+The world database and your character's saves live under `--data-dir`, by
+default `./data/rev254`. Keep that folder and you keep your game; to start over,
+delete it. **Accounts auto-register**: type any username and password at the
+login screen and the character is created on first login. Closing the window
+shuts the server down gracefully — saves flush — before the process exits.
+
+The folder belongs to **one revision**, because the revisions do not understand
+each other's database and saves; releases of several of them can lie in the same
+place, each with a folder of its own under `./data`. It also belongs to **one
+running game**: a second copy on the same folder is refused, since the one
+closed last would write its old state over what you played in the other.
+
+### You are the staff
+
+It is your own world, so every character in it has the highest staff level, and
+the commands that administrators and developers have work from the chat box:
+`::tele` takes you somewhere, `::give` gives you an item, `~maxme` raises every
+skill. They are listed in the
+[player's guide](https://goscape.github.io/goscape/rev-254/player/commands/). If you
+would rather play without them, don't type any.
 
 ### Flags
 
@@ -101,7 +120,7 @@ exits.
 |---|---|---|
 | `--cache-dir` | `./data/pack` | packed game cache |
 | `--wordenc-path` | `<cache-dir>/../raw/wordenc` | raw wordenc jagfile for the chat filter |
-| `--data-dir` | `./data` | world database and player saves |
+| `--data-dir` | `./data/rev254` | world database, player saves and the log |
 | `--expose-tcp` | `false` | bind the loopback ports (43594 world, 8080 ondemand, 2004 login, 2005 friends) instead of running everything in-process. Off by default: the binary normally opens no sockets at all. Turn it on to attach a second client, run `tcpdump`, or `curl` the ondemand endpoints. |
 | `--world-port` | `43594` | game TCP port |
 | `--ondemand-port` | `8080` | cache/OnDemand HTTP port |
@@ -121,22 +140,16 @@ the binary opens no sockets at all.
 ### Windows
 
 The Windows build links as a GUI app, so double-clicking
-`goscape-singleplayer.exe` opens the game window and nothing else. Where its
-output goes depends on how it was started:
+`goscape-singleplayer.exe` opens the game window and nothing else. What it says
+is in the [log file](#when-it-does-not-start) however it was started, and
+besides:
 
 | Started from | Output |
 |---|---|
 | a terminal (`cmd`, PowerShell, Git bash) | that terminal, as on any other platform |
 | a redirect or pipe (`... -version > out.txt`) | the file or pipe |
-| Explorer, a shortcut, a file association | `<data-dir>\logs\goscape-singleplayer.log` |
+| Explorer, a shortcut, a file association | a message box, if there is no game |
 | Explorer, with `--console` | a console window, as well as the game window |
-
-The log file holds what the terminal would have shown — the server log, any
-warning, and a panic trace if the window fails to open (the usual cause is a
-graphics driver or a remote session with no GL). It is truncated at every
-start, so it always describes the run you just did. `--console`'s window
-closes when the process does, so for a crash the log file is the more useful
-of the two.
 
 Linux and macOS have no console subsystem for a binary to be linked against,
 so `--console` is accepted but inert there and the binary says so when passed.
@@ -145,11 +158,26 @@ a bare Unix executable without a terminal, so double-clicking the binary there
 opens Terminal.app to run it. Fixing that means shipping a `.app` bundle, which
 is a packaging change rather than a linker flag, and is not done here.
 
+### When it does not start
+
+`<data-dir>/logs/goscape-singleplayer.log` says why, on every platform and also
+when you started the program by a double click: it has the server's log, the
+program's own messages and, after a crash, the trace. Each start empties it, so
+it is always about the last run.
+
+The usual reason for no window at all is a missing or old graphics driver, or a
+remote session: the client needs OpenGL 2.1. The program then ends with exit
+code 1.
+
 ## Tests
 
 ```bash
 go test ./...
+make embed-pack && make build-embedded && make start-check
 ```
+
+The second line starts the program on a virtual screen and waits for the title
+screen. It needs Linux with `Xvfb`, ImageMagick and Mesa.
 
 ## How it works
 
@@ -158,11 +186,13 @@ every module enabled (`world`, `login`, `friends`, `ondemand`, SQLite), waits
 for it to report ready, then opens the client window against it — over
 in-memory transports by default, or loopback with `--expose-tcp`.
 
-The interesting part is shutdown. Three paths can end the process — the window
-closing, a signal, or a server module failing — and all three converge on one
-`sync.Once` so the server stops exactly once and player saves always flush
-before exit. `internal/server` owns the embedded server's configuration and
-lifecycle; `main.go` documents the three exit paths at the top of the file.
+The interesting part is shutdown. Four things can end the process — the window
+closing, a signal, a server module failing, or a client that cannot go on — and
+all of them go through one `sync.Once`, so that the server stops exactly once,
+player saves always flush before exit, and the exit code is that of what came
+first. `cmd/goscape-singleplayer/ending.go` has them, `internal/server` the
+embedded server's configuration and lifecycle, and `internal/datadir` the lock
+on the data folder.
 
 ## Contributing
 
@@ -176,3 +206,5 @@ against local checkouts of both projects.
 MIT — see [LICENSE](LICENSE). This launcher combines two MIT-licensed projects
 derived from Lost City's work; [`NOTICE`](NOTICE) carries the attribution,
 including the Jagex notice covering the game content release binaries embed.
+Release archives also hold `THIRD_PARTY_NOTICES`, the licences of everything
+that is linked into the program.
