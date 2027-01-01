@@ -5,8 +5,8 @@ go 1.27
 require (
 	github.com/zsrv/goscape v0.0.0-20261230000000-d66f1523f4d5
 	github.com/zsrv/goscape-client v0.0.0-20261225000000-dc29e59dd829
-	golang.org/x/sys v0.50.0
-	google.golang.org/grpc v1.85.0
+	golang.org/x/sys v0.51.0
+	google.golang.org/grpc v1.86.0
 )
 
 require (
