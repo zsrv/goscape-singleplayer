@@ -53,8 +53,6 @@ jobs:
       - name: Test
         run: CGO_ENABLED=1 go test ./...
 
-      # The client is only ever built here, never run: there is no display and
-      # no game cache on the runner.
       - name: Format and vet
         run: test -z "$(gofmt -l .)" && CGO_ENABLED=1 go vet ./...
 
@@ -102,3 +100,35 @@ jobs:
 
       - name: Test with -tags embedcache
         run: CGO_ENABLED=1 go test -tags embedcache ./...
+
+  # The one job that runs the program: with the content that content.lock pins,
+  # packed by the server that go.mod pins and read by the client that go.mod
+  # pins. Any of the three can be raised without the others and still build.
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          # The newest patch release, as in build-test.
+          check-latest: true
+
+      - name: Install native build dependencies and a virtual screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc pkg-config libffi-dev \
+            libgl-dev libgles-dev libegl-dev \
+            libx11-dev libx11-xcb-dev libxkbcommon-x11-dev \
+            libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev \
+            libxxf86vm-dev \
+            libasound2-dev \
+            xvfb imagemagick libgl1-mesa-dri
+
+      - name: Pack the pinned content and build with it
+        run: make embed-pack build-embedded
+
+      - name: Start it on a virtual screen
+        run: make start-check
