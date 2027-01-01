@@ -14,6 +14,9 @@
 //     display, no OpenGL) → runWindow reports why, stops the server so that
 //     sqlite closes cleanly → exit 1
 //
+// The data folder belongs to one revision and to one running program; package
+// datadir has the reasons.
+//
 // Windows output. The Windows build links as a GUI app (-H windowsgui), so
 // double-clicking it opens the game window and nothing else — no console
 // window alongside. Started from a terminal it still writes there, by
@@ -26,6 +29,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -41,12 +45,16 @@ import (
 	"github.com/zsrv/goscape-client/pkg/jagex2/launch"
 	"github.com/zsrv/goscape-singleplayer/internal/build"
 	"github.com/zsrv/goscape-singleplayer/internal/content"
+	"github.com/zsrv/goscape-singleplayer/internal/datadir"
 	"github.com/zsrv/goscape-singleplayer/internal/inproc"
 	"github.com/zsrv/goscape-singleplayer/internal/server"
 )
 
 const (
-	defaultDataDir = "./data"
+	// defaultDataDir is the -data-dir default: a folder for each revision, so
+	// that the releases of two revisions can be unpacked and started in the
+	// same place.
+	defaultDataDir = "./data/rev" + build.GameRevision
 
 	logFileName = "goscape-singleplayer.log"
 )
@@ -267,6 +275,16 @@ func main() {
 	if err != nil {
 		out.fatalf("%s%v", early.String(), err)
 	}
+
+	// Before anything is written into the folder, the log included.
+	claim, err := datadir.Take(opts.dataDir, build.GameRevision)
+	switch _, other := errors.AsType[*datadir.OtherRevisionError](err); {
+	case other:
+		out.fatalf("%v.\nPass another folder with -data-dir, or none to use %s.", err, defaultDataDir)
+	case err != nil:
+		out.fatalf("%v", err)
+	}
+	defer claim.Release() // never reached: os.Exit ends every path, and the lock with it. It keeps claim alive.
 
 	if err := out.openLog(opts.dataDir, stdioUsable); err != nil {
 		out.errorf("warning: %v (this run has no log file)", err)

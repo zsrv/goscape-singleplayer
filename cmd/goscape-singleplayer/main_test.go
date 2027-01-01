@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/zsrv/goscape-singleplayer/internal/build"
 	"github.com/zsrv/goscape-singleplayer/internal/inproc"
 )
 
@@ -359,6 +360,18 @@ func TestOpenLogFileStartsEachRunEmpty(t *testing.T) {
 	}
 	if info.Size() != 0 {
 		t.Errorf("log carried %d bytes over from the previous run", info.Size())
+	}
+}
+
+// Two revisions' releases are unpacked and started in the same place, and
+// neither understands the other's database, so the default has to differ.
+func TestDefaultDataDirIsTheRevisionsOwn(t *testing.T) {
+	opts, _, err := parseArgs(nil, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "./data/rev" + build.GameRevision; opts.dataDir != want {
+		t.Errorf("-data-dir is %q by default, want %q", opts.dataDir, want)
 	}
 }
 
