@@ -14,6 +14,9 @@ import (
 	"github.com/zsrv/goscape/cmd/goscape/app"
 )
 
+// logTimeout is how long the end of the server waits for the rest of its log.
+const logTimeout = time.Second
+
 // Server is the goscape stack running inside this process.
 type Server struct {
 	app  *app.App
@@ -21,17 +24,14 @@ type Server struct {
 	err  error // app.Run's result; valid only after done is closed
 }
 
-// NewLogger builds the server-side logger the same way cmd/goscape does
-// (text handler, info level), writing to w.
-func NewLogger(w io.Writer) (*slog.Logger, error) {
-	return log.NewLogger(slog.LevelInfo, "text", w)
-}
-
 // Start creates the state directories, constructs the app, and runs it on a
 // background goroutine. app.Run installs the process SIGINT/SIGTERM handler —
 // in singleplayer the server is the intended owner of shutdown signals; the
 // binary watches Done to exit after a signal-driven stop.
-func Start(logger *slog.Logger, cfg *app.Config) (*Server, error) {
+//
+// The server and all its parts log to w, as text from level info up. What takes
+// its time there does not stop the game.
+func Start(w io.Writer, cfg *app.Config) (*Server, error) {
 	for _, dir := range []string{
 		filepath.Dir(cfg.Database.SQLite.DSN),
 		cfg.Login.SavePath,
@@ -42,14 +42,26 @@ func Start(logger *slog.Logger, cfg *app.Config) (*Server, error) {
 		}
 	}
 
+	logs, err := log.NewQueue(w, "text")
+	if err != nil {
+		return nil, fmt.Errorf("server log: %w", err)
+	}
+	logger, err := log.NewLogger(slog.LevelInfo, "text", logs)
+	if err != nil {
+		return nil, fmt.Errorf("server log: %w", err)
+	}
+	cfg.LogOutput = logs
+
 	a, err := app.New(logger, *cfg)
 	if err != nil {
+		logs.Close(logTimeout)
 		return nil, fmt.Errorf("construct server app: %w", err)
 	}
 
 	s := &Server{app: a, done: make(chan struct{})}
 	go func() {
 		s.err = a.Run()
+		logs.Close(logTimeout)
 		close(s.done)
 	}()
 	return s, nil
