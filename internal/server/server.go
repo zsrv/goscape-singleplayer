@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/goscape/goscape-services/pkg/util/log"
 	"github.com/zsrv/goscape/cmd/goscape/app"
-	"github.com/zsrv/goscape/pkg/util/log"
 )
 
 // Server is the goscape stack running inside this process.
