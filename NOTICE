@@ -13,10 +13,10 @@ goscape — the server
 
 https://github.com/goscape/goscape, MIT-licensed. A from-scratch Go rewrite of the
 Lost City TypeScript RuneScape server (https://github.com/LostCityRS/Engine-TS,
-MIT). Its NOTICE additionally covers the pkg/dskit port of Grafana's
-Apache-2.0 dskit and its build scaffolding:
-
-    https://github.com/goscape/goscape/blob/main/NOTICE
+MIT). Its login, friends and other services are in a repository of their own,
+https://github.com/goscape/goscape-services, MIT-licensed, which also has a
+port of Grafana's Apache-2.0 dskit in pkg/dskit. Both say in tools/notices/own
+what they hold of other projects.
 
 -----------------------------------------------------------------------
 goscape-client — the game client
