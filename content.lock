@@ -3,4 +3,4 @@
 # release workflow stamps the commit into the binary.
 repo   = LostCityRS/Content
 branch = 245.2
-commit = ea36254dab1c67e381987730f0e93deb0fc507c0
+commit = 17f3561e3f0de2eef5f34ff7f053e55d50664f07
