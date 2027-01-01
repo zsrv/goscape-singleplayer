@@ -279,12 +279,17 @@ jobs:
             exit 1
           fi
 
+      # What is linked differs by system, so each archive has its own.
+      - name: Third-party notices
+        shell: bash
+        run: CGO_ENABLED=1 go run ./tools/notices -o THIRD_PARTY_NOTICES ./cmd/goscape-singleplayer
+
       - name: Archive (tar.gz)
         if: matrix.ext == 'tar.gz'
         env:
           VERSION: ${{ github.ref_name }}
           TARGET: ${{ matrix.target }}
-        run: tar -czf "goscape-singleplayer-${VERSION}-${TARGET}.tar.gz" goscape-singleplayer LICENSE NOTICE README.md
+        run: tar -czf "goscape-singleplayer-${VERSION}-${TARGET}.tar.gz" goscape-singleplayer LICENSE NOTICE THIRD_PARTY_NOTICES README.md
 
       - name: Archive (zip)
         if: matrix.ext == 'zip'
@@ -292,7 +297,7 @@ jobs:
         env:
           VERSION: ${{ github.ref_name }}
           TARGET: ${{ matrix.target }}
-        run: 7z a "goscape-singleplayer-${VERSION}-${TARGET}.zip" goscape-singleplayer.exe LICENSE NOTICE README.md
+        run: 7z a "goscape-singleplayer-${VERSION}-${TARGET}.zip" goscape-singleplayer.exe LICENSE NOTICE THIRD_PARTY_NOTICES README.md
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -337,6 +342,12 @@ jobs:
             echo "$nonfiles" >&2
             exit 1
           fi
+
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
 
       - name: Publish release
         shell: bash

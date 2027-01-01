@@ -59,6 +59,10 @@ jobs:
       - name: Actions are pinned by commit
         run: make check-workflows
 
+      # Release archives carry the licences of everything that is linked.
+      - name: Every linked module has a licence text
+        run: make check-notices
+
       # Known vulnerabilities this code can reach (see `make vulncheck`). A
       # red step names the module to raise, or says the fix is a newer Go.
       # It runs here, after the native dependencies are installed, because
