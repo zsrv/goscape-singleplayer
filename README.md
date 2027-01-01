@@ -32,7 +32,9 @@ instructions for that revision, including the flags that differ between them.
 ## Quick start
 
 A [release](https://github.com/goscape/goscape-singleplayer/releases) binary
-carries the game content and needs nothing else. To build from source:
+carries the game content and needs nothing else. Your character and your world
+are in `data/rev291` beside where you start it; each revision has a folder of
+its own there. To build from source:
 
 ```bash
 git clone -b rev-291 https://github.com/goscape/goscape-singleplayer
@@ -43,7 +45,7 @@ CGO_ENABLED=1 go build -o goscape-singleplayer ./cmd/goscape-singleplayer
 
 Requirements: Go 1.27 or newer, and **CGO** — the client links GLFW, OpenGL and
 ALSA. On Debian or Ubuntu the system packages are the ones in
-[goscape-client's `apt-packages.txt`](https://github.com/goscape/goscape-client/blob/main/.devcontainer/apt-packages.txt).
+[goscape-client's `apt-packages.txt`](https://github.com/goscape/goscape-client/blob/rev-291/.devcontainer/apt-packages.txt).
 
 **A build from source contains no game assets.** You supply the packed cache;
 `make pack` in a [goscape](https://github.com/goscape/goscape) checkout on the
@@ -59,10 +61,12 @@ This repository contains no game logic. It is the launcher:
   asks for loopback listeners, all state rooted under `--data-dir` — and owns
   the embedded server's start, readiness and shutdown.
 - `cmd/goscape-singleplayer` starts that server, waits for it to report ready,
-  then opens the client window against it. Three paths can end the
-  process — the window closing, a signal, or a server module failing — and all
-  three converge on one `sync.Once` so the server stops exactly once and player
-  saves always flush before exit.
+  then opens the client window against it. Four things can end the
+  process — the window closing, a signal, a server module failing, or a client
+  that cannot go on — and all of them go through one `sync.Once`, so that the
+  server stops exactly once and player saves always flush before exit.
+- `internal/datadir` locks the data folder for as long as the game runs, and
+  keeps the revisions out of each other's.
 
 Both upstreams are pinned by exact pseudo-version in each branch's `go.mod`,
 checksummed in `go.sum`. There are deliberately no `replace` directives: a

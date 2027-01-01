@@ -74,7 +74,7 @@ singleplayer use:
   is baked into the stock client. It offers no confidentiality here; over
   loopback that does not matter.
 - **`--data-dir` is unencrypted.** The world database (`goscape.db`), player
-  saves under `players/`, and the ondemand `public/` directory are plain files
+  saves under `players/`, the log and the ondemand `public/` directory are plain files
   with default permissions. Back them up like save files, not like secrets.
 
 ## Scope
