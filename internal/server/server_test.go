@@ -1,12 +1,14 @@
 package server
 
 import (
+	"bytes"
 	"context"
-	"log/slog"
+	"io"
 	"net"
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -39,7 +41,8 @@ func TestServerBootsReadyAndStops(t *testing.T) {
 		t.Fatalf("NewConfig: %v", err)
 	}
 
-	srv, err := Start(slog.New(slog.DiscardHandler), cfg)
+	var logged bytes.Buffer
+	srv, err := Start(&logged, cfg)
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}
@@ -59,6 +62,13 @@ func TestServerBootsReadyAndStops(t *testing.T) {
 	case <-srv.Done():
 	default:
 		t.Fatal("Done not closed after successful Stop")
+	}
+
+	// The world is a part of the server with a logger of its own.
+	for _, want := range []string{"component=world.server", "goscape stopped"} {
+		if !strings.Contains(logged.String(), want) {
+			t.Errorf("the log has no %q:\n%s", want, logged.String())
+		}
 	}
 }
 
@@ -89,7 +99,7 @@ func TestServerBootsInProcess(t *testing.T) {
 		t.Fatalf("NewConfig: %v", err)
 	}
 
-	srv, err := Start(slog.New(slog.DiscardHandler), cfg)
+	srv, err := Start(io.Discard, cfg)
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}

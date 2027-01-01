@@ -333,12 +333,7 @@ func main() {
 		out.errorf("warning: %v (music will be silent)", err)
 	}
 
-	logger, err := server.NewLogger(out.writer())
-	if err != nil {
-		out.fatalf("logger: %v", err)
-	}
-
-	srv, err := server.Start(logger, cfg)
+	srv, err := server.Start(out.writer(), cfg)
 	if err != nil {
 		out.fatalf("server start: %v", err)
 	}
