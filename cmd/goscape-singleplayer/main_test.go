@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -221,52 +222,11 @@ func TestInjectedDialerNeverResolvesTheHost(t *testing.T) {
 	}
 }
 
-// platform.newGLFWBackend panics on glfw.Init, glfw.CreateWindow and gl.Init
-// failure — the common case on a headless or forwarded-display machine. That
-// panic unwinds through launch.Run into main, where every graceful exit lives
-// inside clientextras.ExitFunc and so never runs. Without this, the sqlite
-// handle is never closed cleanly.
-func TestRunWindowStopsServerWhenWindowPanics(t *testing.T) {
-	stopped := false
-
-	func() {
-		defer func() {
-			if recover() == nil {
-				t.Error("runWindow swallowed the panic; the trace must still reach the user")
-			}
-		}()
-		runWindow(
-			func() { panic("glfw init: no display") },
-			func() { stopped = true },
-		)
-	}()
-
-	if !stopped {
-		t.Error("server was not stopped after the window panicked")
-	}
-}
-
-// The panic value must survive, or the operator loses the reason the window
-// failed — which is the whole diagnostic.
-func TestRunWindowRepanicsWithTheOriginalValue(t *testing.T) {
-	var got any
-	func() {
-		defer func() { got = recover() }()
-		runWindow(func() { panic("gl init: no GLX") }, func() {})
-	}()
-	if got != "gl init: no GLX" {
-		t.Errorf("recovered %v, want the original panic value", got)
-	}
-}
-
-// On the normal path the client drives shutdown through
-// clientextras.ExitFunc. runWindow must not stop the server a second time.
-func TestRunWindowDoesNotStopServerWhenWindowReturnsNormally(t *testing.T) {
-	stopped := false
-	runWindow(func() {}, func() { stopped = true })
-	if stopped {
-		t.Error("runWindow stopped the server on a clean return; ExitFunc owns that path")
-	}
+// ending.clientEnded owns a clean return, and runWindow must not get in its way.
+func TestRunWindowReportsNothingWhenWindowReturnsNormally(t *testing.T) {
+	runWindow(func() {}, func(reason any, _ []byte) {
+		t.Errorf("runWindow reported a failure on a clean return: %v", reason)
+	})
 }
 
 // The console has to exist before anything writes to it, which means before
@@ -337,7 +297,7 @@ func TestConsoleFlagIsInertOnlyOffWindows(t *testing.T) {
 	}
 }
 
-// The fallback log lives under -data-dir, not next to the executable: on
+// The log lives under -data-dir, not next to the executable: on
 // Windows the binary is often unpacked somewhere read-only or in Program
 // Files, while -data-dir is already the one directory this command requires
 // to be writable (the sqlite database and player saves are there).
@@ -349,8 +309,7 @@ func TestLogFilePathIsUnderTheDataDir(t *testing.T) {
 	}
 }
 
-// openLogFile runs before server.Start has created any state directory, and
-// on a first launch -data-dir itself does not exist yet.
+// openLogFile runs before server.Start has created any state directory.
 func TestOpenLogFileCreatesItsDirectory(t *testing.T) {
 	dataDir := filepath.Join(t.TempDir(), "fresh", "data")
 
@@ -400,6 +359,42 @@ func TestOpenLogFileStartsEachRunEmpty(t *testing.T) {
 	}
 	if info.Size() != 0 {
 		t.Errorf("log carried %d bytes over from the previous run", info.Size())
+	}
+}
+
+// The log file has what the terminal has: the server's log, the program's own
+// messages and the trace of a crash in any goroutine. The crash needs a process
+// of its own.
+func TestLogFileHasWhatTheTerminalHas(t *testing.T) {
+	if dir := os.Getenv("SINGLEPLAYER_TEST_CRASH"); dir != "" {
+		out := &output{exit: os.Exit}
+		if err := out.openLog(dir, true); err != nil {
+			t.Fatal(err)
+		}
+		_, _ = io.WriteString(out.writer(), "a line of the server\n")
+		out.errorf("a %s", "warning")
+		go func() { panic("crash elsewhere") }()
+		select {}
+	}
+
+	dir := t.TempDir()
+	cmd := exec.Command(os.Args[0], "-test.run=^TestLogFileHasWhatTheTerminalHas$")
+	cmd.Env = append(os.Environ(), "SINGLEPLAYER_TEST_CRASH="+dir)
+	terminal, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatal("the process that should crash ended cleanly")
+	}
+	log, err := os.ReadFile(logFilePath(dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"a line of the server\n", "a warning\n", "panic: crash elsewhere"} {
+		if !strings.Contains(string(log), want) {
+			t.Errorf("the log file lacks %q:\n%s", want, log)
+		}
+		if !strings.Contains(string(terminal), want) {
+			t.Errorf("the terminal lacks %q:\n%s", want, terminal)
+		}
 	}
 }
 

@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -21,9 +22,9 @@ type Server struct {
 }
 
 // NewLogger builds the server-side logger the same way cmd/goscape does
-// (text handler on stdout, info level).
-func NewLogger() (*slog.Logger, error) {
-	return log.NewLogger(slog.LevelInfo, "text", os.Stdout)
+// (text handler, info level), writing to w.
+func NewLogger(w io.Writer) (*slog.Logger, error) {
+	return log.NewLogger(slog.LevelInfo, "text", w)
 }
 
 // Start creates the state directories, constructs the app, and runs it on a
